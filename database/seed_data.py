@@ -38,7 +38,13 @@ def seed_all_data():
         "transportation": "JR信浓町站步行约10分钟，或东京Metro四谷三丁目站步行约8分钟",
         "tips": "阶梯比想象中要陡，建议穿舒适的鞋子；周边是安静的住宅区，请保持安静",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "多", "budget_level": "低",
-        "base_weight": 1.5
+        "base_weight": 1.5,
+        "accessibility_score": 0.85,
+        "season_tag": "夏",
+        "popularity_score": 0.95,
+        "scene_tag": "都市",
+        "travel_time_min": 10,
+        "transfer_count": 1,
     })
 
     insert_location({
@@ -54,7 +60,13 @@ def seed_all_data():
         "transportation": "JR信浓町站出站即到",
         "tips": "天桥人来人往，拍照时注意不要阻碍行人通行",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "多", "budget_level": "低",
-        "base_weight": 1.3
+        "base_weight": 1.3,
+        "accessibility_score": 0.85,
+        "season_tag": "夏",
+        "popularity_score": 0.95,
+        "scene_tag": "都市",
+        "travel_time_min": 10,
+        "transfer_count": 1,
     })
 
     # ---- 孤独摇滚 ----
@@ -71,7 +83,13 @@ def seed_all_data():
         "transportation": "小田急线/京王井之头线 下北泽站步行约5分钟",
         "tips": "可以查看演出日程，运气好能看一场地下乐队Live；下北泽整体都是巡礼圣地，建议预留半天逛周边古着店",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "中等",
-        "base_weight": 1.4
+        "base_weight": 1.4,
+        "accessibility_score": 0.8,
+        "season_tag": "秋",
+        "popularity_score": 0.85,
+        "scene_tag": "都市",
+        "travel_time_min": 5,
+        "transfer_count": 1,
     })
 
     insert_location({
@@ -87,7 +105,13 @@ def seed_all_data():
         "transportation": "小田急线/京王井之头线 下北泽站出站即到",
         "tips": "站前有许多动画中出现的场景角度，可以一边逛街一边寻找对应画面",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.2
+        "base_weight": 1.2,
+        "accessibility_score": 0.8,
+        "season_tag": "秋",
+        "popularity_score": 0.85,
+        "scene_tag": "都市",
+        "travel_time_min": 5,
+        "transfer_count": 1,
     })
 
     # ---- 命运石之门 ----
@@ -104,7 +128,13 @@ def seed_all_data():
         "transportation": "JR秋叶原站电器街口步行约2分钟",
         "tips": "秋叶原本身就是ACG圣地，可以顺便逛电器街、女仆咖啡厅等",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "多", "budget_level": "中等",
-        "base_weight": 1.3
+        "base_weight": 1.3,
+        "accessibility_score": 0.75,
+        "season_tag": "全年",
+        "popularity_score": 0.82,
+        "scene_tag": "都市",
+        "travel_time_min": 5,
+        "transfer_count": 0,
     })
 
     insert_location({
@@ -120,7 +150,13 @@ def seed_all_data():
         "transportation": "JR秋叶原站步行约8分钟",
         "tips": "非常安静的小神社，游客很少，适合喜欢安静巡礼的人",
         "photo_spot": 0, "quiet_spot": 1, "crowd_level": "少", "budget_level": "低",
-        "base_weight": 1.0
+        "base_weight": 1.0,
+        "accessibility_score": 0.75,
+        "season_tag": "全年",
+        "popularity_score": 0.82,
+        "scene_tag": "都市",
+        "travel_time_min": 5,
+        "transfer_count": 0,
     })
 
     # ---- 秒速五厘米 ----
@@ -137,7 +173,13 @@ def seed_all_data():
         "transportation": "小田急线 代代木八幡站步行约3分钟",
         "tips": "虽然不像须贺神社那么热门，但樱花季也很美，是秒五粉丝的必打卡地",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.2
+        "base_weight": 1.2,
+        "accessibility_score": 0.7,
+        "season_tag": "春",
+        "popularity_score": 0.78,
+        "scene_tag": "都市",
+        "travel_time_min": 8,
+        "transfer_count": 1,
     })
 
     # ---- 言叶之庭 ----
@@ -154,7 +196,13 @@ def seed_all_data():
         "transportation": "东京Metro丸之内线 新宿御苑前站步行约5分钟",
         "tips": "入园费500日元；园内东屋就是动画中的凉亭，可以坐下来感受动画氛围；注意保护园内植物",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.4
+        "base_weight": 1.4,
+        "accessibility_score": 0.78,
+        "season_tag": "夏",
+        "popularity_score": 0.72,
+        "scene_tag": "都市",
+        "travel_time_min": 5,
+        "transfer_count": 1,
     })
 
     # ============================================================
@@ -175,7 +223,13 @@ def seed_all_data():
         "transportation": "JR宇治站或京阪宇治站步行约5~10分钟",
         "tips": "宇治市整体都是巡礼圣地，可以买一份抹茶冰淇淋边吃边逛；平等院也在附近",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.5
+        "base_weight": 1.5,
+        "accessibility_score": 0.55,
+        "season_tag": "秋",
+        "popularity_score": 0.8,
+        "scene_tag": "校园",
+        "travel_time_min": 15,
+        "transfer_count": 2,
     })
 
     insert_location({
@@ -191,7 +245,13 @@ def seed_all_data():
         "transportation": "从宇治站步行约20分钟上山",
         "tips": "山路较暗，建议带手电筒；夏季注意蚊虫；山顶风景绝佳",
         "photo_spot": 1, "quiet_spot": 1, "crowd_level": "少", "budget_level": "低",
-        "base_weight": 1.4
+        "base_weight": 1.4,
+        "accessibility_score": 0.55,
+        "season_tag": "秋",
+        "popularity_score": 0.8,
+        "scene_tag": "校园",
+        "travel_time_min": 15,
+        "transfer_count": 2,
     })
 
     # ---- 玉子爱情故事 ----
@@ -208,7 +268,13 @@ def seed_all_data():
         "transportation": "京阪电车 出町柳站步行约3分钟",
         "tips": "商店街内有很多动画中出现过的店铺；可以买到当地特色的豆饼和麻薯",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.5
+        "base_weight": 1.5,
+        "accessibility_score": 0.72,
+        "season_tag": "春",
+        "popularity_score": 0.68,
+        "scene_tag": "都市",
+        "travel_time_min": 3,
+        "transfer_count": 1,
     })
 
     insert_location({
@@ -224,7 +290,13 @@ def seed_all_data():
         "transportation": "京阪电车 出町柳站步行约2分钟",
         "tips": "可以学动画角色坐在鸭川岸边吃零食；乌龟石是标志性拍照点",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.3
+        "base_weight": 1.3,
+        "accessibility_score": 0.72,
+        "season_tag": "春",
+        "popularity_score": 0.68,
+        "scene_tag": "都市",
+        "travel_time_min": 3,
+        "transfer_count": 1,
     })
 
     # ---- 轻音少女 ----
@@ -241,7 +313,13 @@ def seed_all_data():
         "transportation": "JR东海道本线 河濑站转近江铁道至丰乡站，步行约15分钟",
         "tips": "这里是轻音粉的圣地中的圣地！校舍内可以自由参观，音乐室还有粉丝留下的吉他",
         "photo_spot": 1, "quiet_spot": 1, "crowd_level": "少", "budget_level": "低",
-        "base_weight": 1.5
+        "base_weight": 1.5,
+        "accessibility_score": 0.35,
+        "season_tag": "春",
+        "popularity_score": 0.88,
+        "scene_tag": "校园",
+        "travel_time_min": 30,
+        "transfer_count": 2,
     })
 
     # ============================================================
@@ -262,7 +340,13 @@ def seed_all_data():
         "transportation": "JR高山站步行约10分钟",
         "tips": "高山市整体都是冰菓巡礼圣地，古街有很多飞驒牛料理店；建议住一晚感受宁静的古城氛围",
         "photo_spot": 1, "quiet_spot": 1, "crowd_level": "中等", "budget_level": "中等",
-        "base_weight": 1.4
+        "base_weight": 1.4,
+        "accessibility_score": 0.4,
+        "season_tag": "秋",
+        "popularity_score": 0.75,
+        "scene_tag": "校园",
+        "travel_time_min": 20,
+        "transfer_count": 2,
     })
 
     # ---- 你的名字（飞驒地区） ----
@@ -279,7 +363,13 @@ def seed_all_data():
         "transportation": "JR高山本线 飞驒古川站（从高山站约20分钟）",
         "tips": "车站内有飞驒牛的吉祥物；站前可以找到电影取景的精确角度",
         "photo_spot": 1, "quiet_spot": 1, "crowd_level": "中等", "budget_level": "中等",
-        "base_weight": 1.5
+        "base_weight": 1.5,
+        "accessibility_score": 0.85,
+        "season_tag": "夏",
+        "popularity_score": 0.95,
+        "scene_tag": "都市",
+        "travel_time_min": 10,
+        "transfer_count": 1,
     })
 
     insert_location({
@@ -295,7 +385,13 @@ def seed_all_data():
         "transportation": "飞驒古川站步行约5分钟",
         "tips": "图书馆工作人员非常友好，有专门的巡礼留言簿；请保持安静",
         "photo_spot": 0, "quiet_spot": 1, "crowd_level": "少", "budget_level": "低",
-        "base_weight": 1.2
+        "base_weight": 1.2,
+        "accessibility_score": 0.85,
+        "season_tag": "夏",
+        "popularity_score": 0.95,
+        "scene_tag": "都市",
+        "travel_time_min": 10,
+        "transfer_count": 1,
     })
 
     insert_location({
@@ -311,7 +407,13 @@ def seed_all_data():
         "transportation": "JR中央本线 上诹访站步行约10分钟",
         "tips": "可以在诹访湖畔散步或骑行；夏季有花火大会；冬季湖面结冰也别有风味",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.4
+        "base_weight": 1.4,
+        "accessibility_score": 0.85,
+        "season_tag": "夏",
+        "popularity_score": 0.95,
+        "scene_tag": "都市",
+        "travel_time_min": 10,
+        "transfer_count": 1,
     })
 
     # ============================================================
@@ -332,7 +434,13 @@ def seed_all_data():
         "transportation": "江之电 镰仓高校前站出站即到",
         "tips": "巡礼者极多！建议清晨前往；注意不要站在马路上拍照；附近还有江之岛可以顺路巡礼",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "多", "budget_level": "低",
-        "base_weight": 1.5
+        "base_weight": 1.5,
+        "accessibility_score": 0.65,
+        "season_tag": "夏",
+        "popularity_score": 0.95,
+        "scene_tag": "海岸",
+        "travel_time_min": 8,
+        "transfer_count": 1,
     })
 
     insert_location({
@@ -348,7 +456,13 @@ def seed_all_data():
         "transportation": "小田急线 片濑江之岛站或江之电 江之岛站步行约10分钟",
         "tips": "可以登上江之岛展望灯塔看富士山和湘南海岸全景；岛上有很多小吃和海鲜",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "多", "budget_level": "中等",
-        "base_weight": 1.3
+        "base_weight": 1.3,
+        "accessibility_score": 0.65,
+        "season_tag": "夏",
+        "popularity_score": 0.95,
+        "scene_tag": "海岸",
+        "travel_time_min": 8,
+        "transfer_count": 1,
     })
 
     # ---- 青春猪头少年 ----
@@ -365,7 +479,13 @@ def seed_all_data():
         "transportation": "小田急线 片濑江之岛站步行约5分钟",
         "tips": "桥上有风，注意保暖；可以和灌篮高手的江之岛巡礼合并进行",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.4
+        "base_weight": 1.4,
+        "accessibility_score": 0.6,
+        "season_tag": "夏",
+        "popularity_score": 0.7,
+        "scene_tag": "海岸",
+        "travel_time_min": 8,
+        "transfer_count": 1,
     })
 
     insert_location({
@@ -381,7 +501,13 @@ def seed_all_data():
         "transportation": "江之电 七里滨站步行约5分钟",
         "tips": "天气好可以看到富士山；可以和镰仓高校前合并巡礼",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.3
+        "base_weight": 1.3,
+        "accessibility_score": 0.6,
+        "season_tag": "夏",
+        "popularity_score": 0.7,
+        "scene_tag": "海岸",
+        "travel_time_min": 8,
+        "transfer_count": 1,
     })
 
     # ---- 新世纪福音战士 ----
@@ -398,7 +524,13 @@ def seed_all_data():
         "transportation": "小田急线 箱根汤本站转乘巴士约30分钟",
         "tips": "可以乘坐芦之湖海盗船游览；附近有箱根神社水中鸟居；EVA商店可以买到限定周边",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "多", "budget_level": "高",
-        "base_weight": 1.3
+        "base_weight": 1.3,
+        "accessibility_score": 0.45,
+        "season_tag": "全年",
+        "popularity_score": 0.9,
+        "scene_tag": "都市",
+        "travel_time_min": 25,
+        "transfer_count": 2,
     })
 
     # ============================================================
@@ -419,7 +551,13 @@ def seed_all_data():
         "transportation": "札幌市营地铁 大通站出站即到",
         "tips": "札幌白色恋人公园也在附近，可以一并游览；冬季有札幌雪祭",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "中等",
-        "base_weight": 1.2
+        "base_weight": 1.2,
+        "accessibility_score": 0.5,
+        "season_tag": "冬",
+        "popularity_score": 0.65,
+        "scene_tag": "都市",
+        "travel_time_min": 10,
+        "transfer_count": 1,
     })
 
     # ============================================================
@@ -440,7 +578,13 @@ def seed_all_data():
         "transportation": "JR肥萨线 人吉站步行可至",
         "tips": "人吉市整体都是夏目巡礼圣地，可以租自行车慢慢逛；球磨川漂流也很有名",
         "photo_spot": 1, "quiet_spot": 1, "crowd_level": "少", "budget_level": "中等",
-        "base_weight": 1.4
+        "base_weight": 1.4,
+        "accessibility_score": 0.25,
+        "season_tag": "夏",
+        "popularity_score": 0.78,
+        "scene_tag": "乡村",
+        "travel_time_min": 35,
+        "transfer_count": 2,
     })
 
     insert_location({
@@ -456,7 +600,13 @@ def seed_all_data():
         "transportation": "人吉站步行约10分钟",
         "tips": "这是国宝级建筑，请保持敬意；神社境内可以求夏目友人帐相关御守",
         "photo_spot": 1, "quiet_spot": 1, "crowd_level": "少", "budget_level": "低",
-        "base_weight": 1.3
+        "base_weight": 1.3,
+        "accessibility_score": 0.25,
+        "season_tag": "夏",
+        "popularity_score": 0.78,
+        "scene_tag": "乡村",
+        "travel_time_min": 35,
+        "transfer_count": 2,
     })
 
     # ============================================================
@@ -477,7 +627,13 @@ def seed_all_data():
         "transportation": "西武秩父线 西武秩父站步行约15分钟",
         "tips": "秩父整体都是巡礼圣地，可以拿到巡礼地图；夏季的秩父川濑祭非常热闹",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.5
+        "base_weight": 1.5,
+        "accessibility_score": 0.35,
+        "season_tag": "夏",
+        "popularity_score": 0.82,
+        "scene_tag": "乡村",
+        "travel_time_min": 20,
+        "transfer_count": 2,
     })
 
     insert_location({
@@ -493,7 +649,13 @@ def seed_all_data():
         "transportation": "西武秩父站步行约20分钟（建议租自行车）",
         "tips": "秩父的巡礼点比较分散，建议租自行车或自驾",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.3
+        "base_weight": 1.3,
+        "accessibility_score": 0.35,
+        "season_tag": "夏",
+        "popularity_score": 0.82,
+        "scene_tag": "乡村",
+        "travel_time_min": 20,
+        "transfer_count": 2,
     })
 
     # ============================================================
@@ -514,7 +676,13 @@ def seed_all_data():
         "transportation": "金泽站乘巴士约30分钟",
         "tips": "可以体验一晚温泉旅馆，感受绪花的工作环境；金泽市内也有兼六园等名所",
         "photo_spot": 1, "quiet_spot": 1, "crowd_level": "少", "budget_level": "高",
-        "base_weight": 1.3
+        "base_weight": 1.3,
+        "accessibility_score": 0.3,
+        "season_tag": "秋",
+        "popularity_score": 0.62,
+        "scene_tag": "温泉",
+        "travel_time_min": 30,
+        "transfer_count": 2,
     })
 
     # ============================================================
@@ -535,7 +703,13 @@ def seed_all_data():
         "transportation": "名古屋市营地铁 鹤舞站步行约3分钟",
         "tips": "春季樱花季非常美，但也人多；适合静静地坐下感受CLANNAD的氛围",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.4
+        "base_weight": 1.4,
+        "accessibility_score": 0.68,
+        "season_tag": "春",
+        "popularity_score": 0.85,
+        "scene_tag": "校园",
+        "travel_time_min": 8,
+        "transfer_count": 1,
     })
 
     # ============================================================
@@ -556,7 +730,13 @@ def seed_all_data():
         "transportation": "JR总武线 稻毛海岸站步行约10分钟",
         "tips": "千叶整体巡礼点较分散；可以和迪士尼乐园行程结合",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "低",
-        "base_weight": 1.2
+        "base_weight": 1.2,
+        "accessibility_score": 0.62,
+        "season_tag": "春",
+        "popularity_score": 0.72,
+        "scene_tag": "海岸",
+        "travel_time_min": 8,
+        "transfer_count": 1,
     })
 
     # ============================================================
@@ -577,7 +757,13 @@ def seed_all_data():
         "transportation": "东武伊势崎线 馆林站",
         "tips": "虽然是冷门巡礼地，但对于喜欢这部作品的人来说意义非凡",
         "photo_spot": 0, "quiet_spot": 1, "crowd_level": "少", "budget_level": "低",
-        "base_weight": 1.1
+        "base_weight": 1.1,
+        "accessibility_score": 0.15,
+        "season_tag": "夏",
+        "popularity_score": 0.55,
+        "scene_tag": "海岸",
+        "travel_time_min": 45,
+        "transfer_count": 2,
     })
 
     # ============================================================
@@ -598,7 +784,13 @@ def seed_all_data():
         "transportation": "那霸机场乘单轨电车约15分钟",
         "tips": "冲绳是度假天堂，巡礼之外也可以享受海滩和美食",
         "photo_spot": 0, "quiet_spot": 0, "crowd_level": "多", "budget_level": "高",
-        "base_weight": 1.1
+        "base_weight": 1.1,
+        "accessibility_score": 0.15,
+        "season_tag": "夏",
+        "popularity_score": 0.55,
+        "scene_tag": "海岸",
+        "travel_time_min": 45,
+        "transfer_count": 2,
     })
 
     # ============================================================
@@ -619,7 +811,13 @@ def seed_all_data():
         "transportation": "JR东海道本线 沼津站转乘巴士约20分钟",
         "tips": "沼津市整体都是LLSS的巡礼圣地；可以吃到动画中出现的「蜜柑」相关产品",
         "photo_spot": 1, "quiet_spot": 0, "crowd_level": "中等", "budget_level": "中等",
-        "base_weight": 1.4
+        "base_weight": 1.4,
+        "accessibility_score": 0.3,
+        "season_tag": "夏",
+        "popularity_score": 0.75,
+        "scene_tag": "海岸",
+        "travel_time_min": 30,
+        "transfer_count": 2,
     })
 
     insert_location({
@@ -635,7 +833,13 @@ def seed_all_data():
         "transportation": "沼津站乘巴士约40分钟",
         "tips": "交通不太方便，建议自驾；但风景绝对值回票价",
         "photo_spot": 1, "quiet_spot": 1, "crowd_level": "少", "budget_level": "中等",
-        "base_weight": 1.3
+        "base_weight": 1.3,
+        "accessibility_score": 0.3,
+        "season_tag": "夏",
+        "popularity_score": 0.75,
+        "scene_tag": "海岸",
+        "travel_time_min": 30,
+        "transfer_count": 2,
     })
 
     # ---- 摇曳露营△ ----
@@ -653,7 +857,13 @@ def seed_all_data():
         "transportation": "富士急行线 河口湖站转乘巴士约40分钟",
         "tips": "露营需要提前预约营地；冬季注意保暖；这里也是日币千元钞背面富士山的拍摄地",
         "photo_spot": 1, "quiet_spot": 1, "crowd_level": "少", "budget_level": "中等",
-        "base_weight": 1.4
+        "base_weight": 1.4,
+        "accessibility_score": 0.2,
+        "season_tag": "秋",
+        "popularity_score": 0.8,
+        "scene_tag": "乡村",
+        "travel_time_min": 40,
+        "transfer_count": 2,
     })
 
     insert_location({
@@ -670,7 +880,13 @@ def seed_all_data():
         "transportation": "JR身延线 下部温泉站",
         "tips": "可以体验日归温泉；沿途可以吃到动画中出现的「ほうとう」锅物料理",
         "photo_spot": 0, "quiet_spot": 1, "crowd_level": "少", "budget_level": "低",
-        "base_weight": 1.2
+        "base_weight": 1.2,
+        "accessibility_score": 0.2,
+        "season_tag": "秋",
+        "popularity_score": 0.8,
+        "scene_tag": "乡村",
+        "travel_time_min": 40,
+        "transfer_count": 2,
     })
 
     print("[SUCCESS] 动漫圣地种子数据初始化完成！共录入多个经典动漫IP的巡礼地点。")

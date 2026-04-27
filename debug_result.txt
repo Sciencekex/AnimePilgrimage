@@ -1,0 +1,13 @@
+﻿1. DB init OK
+[SUCCESS] 动漫圣地种子数据初始化完成！共录入多个经典动漫IP的巡礼地点。
+2. Seed data OK
+3. Agents created
+4. NLU parsed: city=东京, anime=, season=春
+5. Matcher results: 8
+   First: 秋叶原Radio会馆 final=0.865
+   Keys: ['_source', '_source_label', 'accessibility_contrib', 'accessibility_score', 'anime_name', 'anime_name_jp', 'base_weight', 'best_time', 'budget_level', 'city', 'created_at', 'crowd_level', 'description', 'famous_scene', 'feature_weights', 'final_score', 'formula', 'id', 'latitude', 'longitude', 'name_cn', 'name_jp', 'photo_spot', 'popularity_contrib', 'popularity_score', 'quiet_spot', 'reasoning', 'region', 'scene_tag', 'season_contrib', 'season_score', 'season_tag', 'tips', 'transfer_count', 'transportation', 'travel_time_min']
+6. Report: 1213 chars
+7. Card serialization OK: 20 keys
+8. JSON serialization OK
+
+=== ALL CHECKS PASSED ===

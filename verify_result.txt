@@ -1,0 +1,13 @@
+Seed OK
+Server init OK
+Status: 200
+Total: 8
+First: 秋叶原Radio会馆 final=0.865
+  A=0.9833 S=0.8 P=0.82
+  weights={'accessibility': 0.3, 'popularity': 0.5, 'season': 0.2}
+  reasoning=人气极高，是巡礼必去的打卡圣地；交通非常便利，适合一日游；当前季节与动画场景高度契合
+Health: ok
+Feedback: success
+Frontend: 25008b vue@3=True
+
+ALL FIXES VERIFIED

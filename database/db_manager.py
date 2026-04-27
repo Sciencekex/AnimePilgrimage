@@ -61,9 +61,35 @@ def init_database():
             crowd_level     TEXT    DEFAULT '中等',   -- 人流量：少/中等/多
             budget_level    TEXT    DEFAULT '中等',   -- 花费等级：低/中等/高
             base_weight     REAL    DEFAULT 1.0,      -- 基础权重（用于排序）
+            -- ==== 学术特征字段（v3 多源数据融合加权推荐算法）====
+            accessibility_score REAL DEFAULT 0.5,     -- 交通便利度 0~1（出行时间越短/换乘越少得分越高）
+            season_tag       TEXT   DEFAULT '',       -- 动画场景季节（春/夏/秋/冬/全年）
+            popularity_score  REAL  DEFAULT 0.5,      -- 跨平台人气得分 0~1（来自番组计划/豆瓣/anitabi评分）
+            scene_tag        TEXT   DEFAULT '',       -- 场景类型标签（校园/都市/乡村/海岸/温泉/神社/夜景）
+            travel_time_min  INTEGER DEFAULT 60,      -- 最近车站步行/车程分钟数
+            transfer_count   INTEGER DEFAULT 1,       -- 换乘次数
             created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+
+    # ---- 特征权重表（Agent4反馈学习动态调整） ----
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS feature_weights (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            weight_key      TEXT    NOT NULL UNIQUE,   -- 权重键（accessibility/season/popularity）
+            weight_value    REAL    NOT NULL,          -- 当前权重值
+            default_value   REAL    NOT NULL,          -- 默认权重值（用于重置）
+            update_count    INTEGER DEFAULT 1,         -- 更新次数
+            updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # 初始化默认特征权重（论文标准：0.3/0.2/0.5）
+    for key, val in [('accessibility', 0.3), ('season', 0.2), ('popularity', 0.5)]:
+        cursor.execute("""
+            INSERT OR IGNORE INTO feature_weights (weight_key, weight_value, default_value)
+            VALUES (?, ?, ?)
+        """, (key, val, val))
 
     # ---- 用户偏好表（记录用户长期偏好，用于个性化推荐） ----
     cursor.execute("""
@@ -119,8 +145,11 @@ def insert_location(location: Dict) -> int:
             (name_cn, name_jp, anime_name, anime_name_jp, city, region,
              latitude, longitude, description, famous_scene, best_time,
              transportation, tips, photo_spot, quiet_spot, crowd_level,
-             budget_level, base_weight)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             budget_level, base_weight,
+             accessibility_score, season_tag, popularity_score, scene_tag,
+             travel_time_min, transfer_count)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?, ?)
     """, (
         location.get("name_cn", ""),
         location.get("name_jp", ""),
@@ -140,6 +169,13 @@ def insert_location(location: Dict) -> int:
         location.get("crowd_level", "中等"),
         location.get("budget_level", "中等"),
         location.get("base_weight", 1.0),
+        # 学术特征字段
+        location.get("accessibility_score", 0.5),
+        location.get("season_tag", ""),
+        location.get("popularity_score", 0.5),
+        location.get("scene_tag", ""),
+        location.get("travel_time_min", 60),
+        location.get("transfer_count", 1),
     ))
     conn.commit()
     row_id = cursor.lastrowid
@@ -332,3 +368,67 @@ def get_liked_location_ids() -> List[int]:
     rows = cursor.fetchall()
     conn.close()
     return [row["location_id"] for row in rows]
+
+
+# ==================== 特征权重（Agent4反馈学习） ====================
+
+def get_feature_weight(key: str) -> float:
+    """获取某个特征维度的动态权重"""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT weight_value FROM feature_weights WHERE weight_key = ?", (key,))
+    row = cursor.fetchone()
+    conn.close()
+    return row["weight_value"] if row else 0.3
+
+
+def get_all_feature_weights() -> Dict[str, float]:
+    """获取所有特征权重 {accessibility: 0.3, season: 0.2, popularity: 0.5}"""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT weight_key, weight_value, default_value FROM feature_weights")
+    rows = cursor.fetchall()
+    conn.close()
+    return {row["weight_key"]: row["weight_value"] for row in rows}
+
+
+def update_feature_weight(key: str, delta: float):
+    """调整特征权重（delta正=增加，负=减少），归一化保证总和=1"""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT weight_value FROM feature_weights WHERE weight_key = ?", (key,))
+    row = cursor.fetchone()
+    if not row:
+        conn.close()
+        return
+    new_val = max(0.05, min(0.80, row["weight_value"] + delta))
+    cursor.execute(
+        "UPDATE feature_weights SET weight_value=?, update_count=update_count+1, updated_at=CURRENT_TIMESTAMP WHERE weight_key=?",
+        (new_val, key)
+    )
+    # 归一化：确保三个权重之和=1.0
+    cursor.execute("SELECT weight_key, weight_value FROM feature_weights")
+    all_weights = {r["weight_key"]: r["weight_value"] for r in cursor.fetchall()}
+    if key in all_weights:
+        other_keys = [k for k in all_weights if k != key]
+        if len(other_keys) == 2:
+            ratio_sum = all_weights[other_keys[0]] + all_weights[other_keys[1]]
+            if ratio_sum > 0:
+                remain = 1.0 - new_val
+                for ok in other_keys:
+                    adjusted = remain * (all_weights[ok] / ratio_sum)
+                    cursor.execute(
+                        "UPDATE feature_weights SET weight_value=? WHERE weight_key=?",
+                        (round(adjusted, 4), ok)
+                    )
+    conn.commit()
+    conn.close()
+
+
+def reset_feature_weights():
+    """重置特征权重为默认值（0.3/0.2/0.5）"""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("UPDATE feature_weights SET weight_value=default_value, update_count=0")
+    conn.commit()
+    conn.close()

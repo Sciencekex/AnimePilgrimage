@@ -1,0 +1,13 @@
+Starting...
+DB init OK
+Formula test: final = 0.30×0.89 + 0.20×1.00 + 0.50×0.95 = 0.9410
+Final score: 0.941
+Reasoning: 人气极高，是巡礼必去的打卡圣地；交通非常便利，适合一日游；当前季节与动画场景高度契合
+Seed OK
+Season=夏
+Results=5
+  须贺神社: final=0.9410 A=0.89 S=1.00 P=0.95
+  飞驒古川站: final=0.9410 A=0.89 S=1.00 P=0.95
+  诹访湖: final=0.9410 A=0.89 S=1.00 P=0.95
+Weights: A=0.30 S=0.20 P=0.50
+ALL TESTS PASSED

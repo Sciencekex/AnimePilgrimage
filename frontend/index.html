@@ -215,7 +215,7 @@
                     <span class="card-jp">{{ loc.name_jp }}</span>
                   </div>
                   <div class="card-badges">
-                    <span class="badge badge-score">⭐ {{ Math.round(loc.match_score * 100) }}%</span>
+                    <span class="badge badge-score">🎯 {{ loc.final_score ? (loc.final_score * 100).toFixed(0) : '-' }}分</span>
                     <span v-if="loc._source === 'anitabi'" class="badge" style="background:#e3f2fd;color:#1565c0;">🔗 API</span>
                     <span v-else class="badge" style="background:#e8f5e9;color:#2e7d32;">💾 本地</span>
                     <span v-if="loc.photo_spot" class="badge badge-photo">📸</span>
@@ -233,6 +233,30 @@
                   <span v-if="loc.budget_level" class="card-meta-item"><span>💰</span> {{ loc.budget_level }}</span>
                 </div>
                 <div class="card-desc">{{ loc.description || '（来自anitabi.cn开放数据，点击查看截图详情）' }}</div>
+                <!-- 学术特征得分条 -->
+                <div v-if="loc.final_score" style="margin-bottom:8px;">
+                  <div style="display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:2px;">
+                    <span style="width:30px;color:var(--ink-light);">交通</span>
+                    <div style="flex:1;height:4px;background:var(--paper-dark);border-radius:2px;overflow:hidden;">
+                      <div :style="{width:(loc.accessibility_score*100)+'%',height:'100%',background:'#3498db',borderRadius:'2px'}"></div>
+                    </div>
+                    <span style="width:28px;text-align:right;color:var(--ink-light);">{{ (loc.accessibility_score*100).toFixed(0) }}%</span>
+                    <span style="width:30px;color:var(--ink-light);">季节</span>
+                    <div style="flex:1;height:4px;background:var(--paper-dark);border-radius:2px;overflow:hidden;">
+                      <div :style="{width:(loc.season_score*100)+'%',height:'100%',background:'#2ecc71',borderRadius:'2px'}"></div>
+                    </div>
+                    <span style="width:28px;text-align:right;color:var(--ink-light);">{{ (loc.season_score*100).toFixed(0) }}%</span>
+                    <span style="width:30px;color:var(--ink-light);">人气</span>
+                    <div style="flex:1;height:4px;background:var(--paper-dark);border-radius:2px;overflow:hidden;">
+                      <div :style="{width:(loc.popularity_score*100)+'%',height:'100%',background:'#e74c3c',borderRadius:'2px'}"></div>
+                    </div>
+                    <span style="width:28px;text-align:right;color:var(--ink-light);">{{ (loc.popularity_score*100).toFixed(0) }}%</span>
+                  </div>
+                </div>
+                <!-- 推荐理由 -->
+                <div v-if="loc.reasoning" style="font-size:12px;color:#2e7d32;margin-bottom:8px;padding:6px 10px;background:#f1f8e9;border-radius:6px;">
+                  💡 {{ loc.reasoning }}
+                </div>
                 <!-- 来源标注 -->
                 <div v-if="loc.origin" style="font-size:11px;color:var(--ink-light);margin-bottom:8px;">
                   📸 截图来源: <a :href="loc.originURL" target="_blank" style="color:var(--sky-dark);">{{ loc.origin }}</a>

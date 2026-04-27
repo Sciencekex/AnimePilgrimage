@@ -48,11 +48,21 @@ last_results_cache = []
 
 
 def init_on_startup():
-    """启动时确保数据库已初始化"""
+    """启动时确保数据库已初始化（兼容旧版本schema升级）"""
     try:
         seed_all_data()
     except Exception as e:
-        print(f"[WARN] 数据库初始化: {e}")
+        print(f"[WARN] 数据库初始化异常，尝试重建: {e}")
+        import os as _os
+        db_path = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "data", "anime_pilgrimage.db")
+        if _os.path.exists(db_path):
+            _os.remove(db_path)
+            print("[INFO] 旧数据库已删除，重新创建...")
+        try:
+            seed_all_data()
+            print("[INFO] 数据库重建成功")
+        except Exception as e2:
+            print(f"[FATAL] 数据库重建失败: {e2}")
 
 
 # ====================== 页面路由 ======================
@@ -106,8 +116,10 @@ def api_recommend():
 
     last_results_cache = results
 
-    # ---- Agent3: 行程推荐 ----
-    # 生成每个地点的简洁卡片数据 + 一日路线文本
+    # ---- Agent3: 行程推荐 + 学术报告 ----
+    academic_report = recommend_agent.generate_report(results, structured_query)
+    
+    # 生成每个地点的卡片数据 + 特征得分
     location_cards = []
     for i, loc in enumerate(results):
         location_cards.append({
@@ -140,26 +152,36 @@ def api_recommend():
             "origin": loc.get("origin", ""),
             "originURL": loc.get("originURL", ""),
             "_bangumi_id": loc.get("_bangumi_id"),
+            # ---- 学术特征得分（v3 多源数据融合加权推荐算法）----
+            "final_score": loc.get("final_score", 0),
+            "accessibility_score": loc.get("accessibility_score", 0),
+            "season_score": loc.get("season_score", 0),
+            "popularity_score": loc.get("popularity_score", 0),
+            "formula": loc.get("formula", ""),
+            "reasoning": loc.get("reasoning", ""),
         })
-
-    one_day_plan = recommend_agent.generate_one_day_plan(results, structured_query.get("city", ""))
 
     # 上下文摘要
     context_summary = nlu_agent.get_context_summary()
+    
+    # 当前特征权重
+    from database.db_manager import get_all_feature_weights
+    current_weights = get_all_feature_weights()
 
     return jsonify({
         "query": user_input,
         "parsed": {
             "city": structured_query.get("city", ""),
             "anime": structured_query.get("anime", ""),
-            "time": structured_query.get("time", ""),
+            "query_season": structured_query.get("query_season", ""),
             "preferences": structured_query.get("preferences", {}),
         },
         "missing": missing,
         "clarifications": clarifications,
         "locations": location_cards,
         "total": len(location_cards),
-        "one_day_plan": one_day_plan,
+        "academic_report": academic_report,
+        "feature_weights": current_weights,
         "context_summary": context_summary,
     })
 

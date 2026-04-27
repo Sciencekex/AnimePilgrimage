@@ -1,0 +1,10 @@
+import sys,os; sys.path.insert(0,os.getcwd()); 
+from database.seed_data import seed_all_data; 
+seed_all_data(); 
+from database.db_manager import query_locations; 
+loc=dict(query_locations(limit=1)[0]); 
+print('accessibility:',loc.get('accessibility_score'));
+print('season:',loc.get('season_tag'));
+print('popularity:',loc.get('popularity_score'));
+print('scene:',loc.get('scene_tag'));
+print('travel:',loc.get('travel_time_min'));
