@@ -28,34 +28,49 @@
             <span class="badge badge-anime">📺 {{ selectedLocation.anime_name }} ({{ selectedLocation.anime_name_jp }})</span>
             <span class="badge badge-city">📍 {{ selectedLocation.city }} · {{ selectedLocation.region }}</span>
             <span class="badge badge-score">{{ selectedLocation.match_level }}</span>
+            <span v-if="selectedLocation._source === 'anitabi'" class="badge" style="background:#e3f2fd;color:#1565c0;">🔗 anitabi.cn</span>
+            <span v-else class="badge" style="background:#e8f5e9;color:#2e7d32;">💾 本地数据</span>
             <span v-if="selectedLocation.photo_spot" class="badge badge-photo">📸 拍照圣地</span>
             <span v-if="selectedLocation.quiet_spot" class="badge badge-quiet">🌿 小众冷门</span>
           </div>
         </div>
         <div class="modal-body">
-          <div class="modal-section">
-            <h4>📖 圣地介绍</h4>
-            <p>{{ selectedLocation.description }}</p>
+          <!-- anitabi截图 -->
+          <div v-if="selectedLocation.image" style="text-align:center;margin-bottom:20px;">
+            <img :src="selectedLocation.image" style="max-width:100%;max-height:300px;border-radius:8px;box-shadow:var(--shadow);" @error="e=>e.target.style.display='none'">
+            <div v-if="selectedLocation.origin" style="font-size:12px;color:var(--ink-light);margin-top:6px;">
+              截图来源: <a :href="selectedLocation.originURL" target="_blank" style="color:var(--sky-dark);">{{ selectedLocation.origin }}</a>
+              （请在使用截图时标注来源）
+            </div>
           </div>
           <div class="modal-section">
+            <h4>📖 圣地介绍</h4>
+            <p>{{ selectedLocation.description || '（数据来自anitabi.cn开放API，由巡礼爱好者共同贡献）' }}</p>
+          </div>
+          <div class="modal-section" v-if="selectedLocation.famous_scene">
             <h4>🎬 名场面回顾</h4>
             <p>{{ selectedLocation.famous_scene }}</p>
           </div>
-          <div class="modal-section">
+          <div class="modal-section" v-if="selectedLocation.best_time">
             <h4>⏰ 最佳打卡时间</h4>
             <p>{{ selectedLocation.best_time }}</p>
           </div>
-          <div class="modal-section">
+          <div class="modal-section" v-if="selectedLocation.transportation">
             <h4>🚃 交通指南</h4>
             <p>{{ selectedLocation.transportation }}</p>
           </div>
-          <div class="modal-section">
+          <div class="modal-section" v-if="selectedLocation.tips">
             <h4>💡 巡礼小贴士</h4>
             <p>{{ selectedLocation.tips }}</p>
           </div>
+          <!-- 坐标信息（anitabi数据） -->
+          <div v-if="selectedLocation.latitude && selectedLocation.longitude" class="modal-section">
+            <h4>🗺️ 地理坐标</h4>
+            <p>{{ selectedLocation.latitude.toFixed(4) }}, {{ selectedLocation.longitude.toFixed(4) }}</p>
+          </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <span style="font-size: 13px; color: var(--ink-light);">人流量: {{ selectedLocation.crowd_level }}</span>
-            <span style="font-size: 13px; color: var(--ink-light);">预算: {{ selectedLocation.budget_level }}</span>
+            <span v-if="selectedLocation.crowd_level" style="font-size: 13px; color: var(--ink-light);">人流量: {{ selectedLocation.crowd_level }}</span>
+            <span v-if="selectedLocation.budget_level" style="font-size: 13px; color: var(--ink-light);">预算: {{ selectedLocation.budget_level }}</span>
           </div>
           <div style="display: flex; gap: 10px; margin-top: 16px;">
             <button class="action-btn like" :class="{ liked: likedIds[selectedLocation.id] }"
@@ -76,7 +91,7 @@
         <span class="header-logo">🌸</span>
         <div>
           <div class="header-title">动漫圣地巡礼推荐系统</div>
-          <div class="header-subtitle">Anime Pilgrimage Recommendation · 四Agent协同AI</div>
+          <div class="header-subtitle">Anime Pilgrimage Recommendation · 四Agent协同 · 本地+anitabi.cn多源融合</div>
         </div>
       </div>
       <nav class="header-nav">
@@ -190,7 +205,7 @@
             </div>
 
             <div class="result-cards">
-              <div v-for="(loc, idx) in results" :key="loc.id"
+              <div v-for="(loc, idx) in results" :key="loc.id + '_' + loc._source"
                    :class="['location-card', matchClass(loc.match_score), { 'liked-card': likedIds[loc.id] }]"
                    :style="{ animationDelay: (idx * 0.08) + 's' }"
                    @click="openDetail(loc)">
@@ -201,17 +216,27 @@
                   </div>
                   <div class="card-badges">
                     <span class="badge badge-score">⭐ {{ Math.round(loc.match_score * 100) }}%</span>
+                    <span v-if="loc._source === 'anitabi'" class="badge" style="background:#e3f2fd;color:#1565c0;">🔗 API</span>
+                    <span v-else class="badge" style="background:#e8f5e9;color:#2e7d32;">💾 本地</span>
                     <span v-if="loc.photo_spot" class="badge badge-photo">📸</span>
                     <span v-if="loc.quiet_spot" class="badge badge-quiet">🌿</span>
                   </div>
                 </div>
+                <!-- anitabi截图缩略图 -->
+                <div v-if="loc.image" style="float:right; margin:0 0 10px 16px; border-radius:8px; overflow:hidden; width:120px; height:80px; background:var(--paper-dark);">
+                  <img :src="loc.image" style="width:100%;height:100%;object-fit:cover;" @error="e=>e.target.style.display='none'" loading="lazy">
+                </div>
                 <div class="card-meta">
                   <span class="card-meta-item"><span>📺</span> {{ loc.anime_name }}</span>
                   <span class="card-meta-item"><span>📍</span> {{ loc.city }} · {{ loc.region }}</span>
-                  <span class="card-meta-item"><span>👥</span> {{ loc.crowd_level }}</span>
-                  <span class="card-meta-item"><span>💰</span> {{ loc.budget_level }}</span>
+                  <span v-if="loc.crowd_level" class="card-meta-item"><span>👥</span> {{ loc.crowd_level }}</span>
+                  <span v-if="loc.budget_level" class="card-meta-item"><span>💰</span> {{ loc.budget_level }}</span>
                 </div>
-                <div class="card-desc">{{ loc.description }}</div>
+                <div class="card-desc">{{ loc.description || '（来自anitabi.cn开放数据，点击查看截图详情）' }}</div>
+                <!-- 来源标注 -->
+                <div v-if="loc.origin" style="font-size:11px;color:var(--ink-light);margin-bottom:8px;">
+                  📸 截图来源: <a :href="loc.originURL" target="_blank" style="color:var(--sky-dark);">{{ loc.origin }}</a>
+                </div>
                 <div class="card-actions" @click.stop>
                   <button class="action-btn detail" @click="openDetail(loc)">📋 查看详情</button>
                   <button class="action-btn like" :class="{ liked: likedIds[loc.id] }"
@@ -294,7 +319,7 @@
 
     <!-- 页脚 -->
     <footer class="footer">
-      简易版动漫圣地巡礼推荐系统 · 四角色协同AI Agent架构 · 纯本地离线运行
+      简易版动漫圣地巡礼推荐系统 · 四角色协同AI Agent · 本地SQLite + anitabi.cn开放API多源融合
     </footer>
   </div>
 

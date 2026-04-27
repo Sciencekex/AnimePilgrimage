@@ -31,6 +31,7 @@ from agents.recommendation_agent import RecommendationAgent
 from agents.feedback_agent import FeedbackAgent
 from database.db_manager import query_locations, get_location_by_id, get_all_cities, get_all_anime_names, get_all_regions
 from database.seed_data import seed_all_data
+from utils.anitabi_client import get_anitabi_client
 
 # ---- Flask应用初始化 ----
 app = Flask(__name__, static_folder='../frontend', static_url_path='')
@@ -131,6 +132,14 @@ def api_recommend():
             "budget_level": loc.get("budget_level", "中等"),
             "latitude": loc.get("latitude"),
             "longitude": loc.get("longitude"),
+            # ---- 多源融合新增字段 ----
+            "_source": loc.get("_source", "local"),
+            "_source_label": loc.get("_source_label", "本地数据库"),
+            "image": loc.get("image", ""),
+            "cover": loc.get("cover", ""),
+            "origin": loc.get("origin", ""),
+            "originURL": loc.get("originURL", ""),
+            "_bangumi_id": loc.get("_bangumi_id"),
         })
 
     one_day_plan = recommend_agent.generate_one_day_plan(results, structured_query.get("city", ""))
@@ -231,12 +240,52 @@ def api_preferences():
 
 @app.route('/api/options', methods=['GET'])
 def api_options():
-    """获取所有可用的筛选选项"""
+    """获取所有可用的筛选选项（含远程数据源统计）"""
+    options = matching_agent.get_available_options(include_remote=True)
+    return jsonify(options)
+
+
+# ====================== anitabi.cn 多源数据接口 ======================
+
+@app.route('/api/anitabi/search', methods=['POST'])
+def api_anitabi_search():
+    """搜索anitabi动漫"""
+    data = request.get_json(silent=True) or {}
+    keyword = data.get('keyword', '').strip()
+    if not keyword:
+        return jsonify({"error": "请提供搜索关键词"}), 400
+    results = matching_agent.search_anitabi_anime(keyword, limit=10)
+    return jsonify({"keyword": keyword, "results": results, "total": len(results)})
+
+
+@app.route('/api/anitabi/points/<int:bangumi_id>', methods=['GET'])
+def api_anitabi_points(bangumi_id):
+    """获取指定动漫的所有anitabi取景地点（含截图）"""
+    points = matching_agent.get_anitabi_points(bangumi_id)
     return jsonify({
-        "cities": get_all_cities(),
-        "animes": get_all_anime_names(),
-        "regions": get_all_regions(),
+        "bangumi_id": bangumi_id,
+        "points": points,
+        "total": len(points)
     })
+
+
+@app.route('/api/anitabi/stats', methods=['GET'])
+def api_anitabi_stats():
+    """获取anitabi数据源统计"""
+    stats = matching_agent.get_anitabi_stats()
+    return jsonify(stats)
+
+
+@app.route('/api/anitabi/cache', methods=['POST'])
+def api_anitabi_refresh():
+    """强制刷新anitabi索引缓存"""
+    try:
+        client = get_anitabi_client()
+        client.force_refresh_index()
+        stats = client.get_index_stats()
+        return jsonify({"status": "success", "message": "缓存刷新成功", "stats": stats})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 
 @app.route('/api/reset', methods=['POST'])

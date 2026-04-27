@@ -1,0 +1,5 @@
+OK  https://api.anitabi.cn/bangumi -> ARRAY[7985] ['id', 'title', 'cat', 'cover', 'description', 'fade', 'cn', 'info']
+OK  https://api.anitabi.cn/bangumi?keyword=test -> ARRAY[7985] ['id', 'title', 'cat', 'cover', 'description', 'fade', 'cn', 'info']
+OK  https://api.anitabi.cn/bangumi/115908 -> DICT keys=['id', 'title', 'cat', 'cover', 'description', 'fade', 'ep', 'alias', 'site', 'cn', 'release', 'week']
+OK  https://api.anitabi.cn/bangumi/115908/points -> DICT keys=['points', 'tryPullImages', 'modified', 'logs', 'theme', 'episodeNum', 'customEPNames', 'removedPoints']
+OK  https://api.anitabi.cn/points?bangumiId=115908 -> NoneType=None

@@ -1,0 +1,30 @@
+=== TEST 1: Multi-source Recommend ===
+Total: 10
+  [💾 本地数据库] 下北泽SHELTER (孤独摇滚) - img:no
+  [💾 本地数据库] 下北泽站前广场 (孤独摇滚) - img:no
+  [🔗 anitabi.cn] 金沢シーサイドライン下広場 (孤独摇滚！) - img:YES
+  [🔗 anitabi.cn] 下北沢SHELTER (孤独摇滚！) - img:YES
+  [🔗 anitabi.cn] 金泽八景駅内 (孤独摇滚！) - img:YES
+Breakdown: Local=2, Remote(anitabi)=8
+
+=== TEST 2: Search Your Name ===
+Total: 5
+  [💾 本地数据库] 须贺神社 | origin= | img=no
+  [💾 本地数据库] 信浓町人行天桥 | origin= | img=no
+  [💾 本地数据库] 飞驒古川站 | origin= | img=no
+  [💾 本地数据库] 诹访湖 | origin= | img=no
+  [💾 本地数据库] 飞驒市图书馆 | origin= | img=no
+Breakdown: Local=5, Remote(anitabi)=0
+
+=== TEST 3: Anitabi Search ===
+Keyword 'your name': 0 results
+
+=== TEST 4: Anitabi Points ===
+
+=== TEST 5: Frontend ===
+  vue@3: OK
+  anitabi: OK
+  originURL: OK
+  _source: OK
+
+=== ALL TESTS COMPLETE ===
