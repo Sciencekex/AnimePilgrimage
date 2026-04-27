@@ -1,0 +1,16 @@
+# 简易版动漫圣地巡礼推荐系统 - 依赖清单
+# =========================================
+# Web版依赖（Flask REST API + Vue3前端）
+
+# Flask Web框架（轻量REST API）
+flask>=3.0.0
+
+# Flask跨域支持
+flask-cors>=4.0.0
+
+# SQLite（Python标准库自带，无需安装）
+
+# 当前版本即可运行
+# 启动方式：
+#   python backend/app.py
+#   然后访问 http://localhost:5000

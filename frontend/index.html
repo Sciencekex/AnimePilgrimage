@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>动漫圣地巡礼推荐系统</title>
+  <link rel="stylesheet" href="/style.css">
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- ===== Toast 消息提示 ===== -->
+    <div v-if="toast.show" :class="'toast ' + toast.type" @click="toast.show = false">
+      {{ toast.message }}
+    </div>
+
+    <!-- ===== 详情弹窗 ===== -->
+    <div v-if="showModal" class="modal-overlay" @click.self="showModal = false">
+      <div class="modal-content" v-if="selectedLocation">
+        <div class="modal-header">
+          <button class="modal-close" @click="showModal = false">&times;</button>
+          <div class="modal-title">
+            🎌 {{ selectedLocation.name_cn }}
+            <span class="card-jp">{{ selectedLocation.name_jp }}</span>
+          </div>
+          <div class="card-badges" style="margin-top: 10px;">
+            <span class="badge badge-anime">📺 {{ selectedLocation.anime_name }} ({{ selectedLocation.anime_name_jp }})</span>
+            <span class="badge badge-city">📍 {{ selectedLocation.city }} · {{ selectedLocation.region }}</span>
+            <span class="badge badge-score">{{ selectedLocation.match_level }}</span>
+            <span v-if="selectedLocation.photo_spot" class="badge badge-photo">📸 拍照圣地</span>
+            <span v-if="selectedLocation.quiet_spot" class="badge badge-quiet">🌿 小众冷门</span>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="modal-section">
+            <h4>📖 圣地介绍</h4>
+            <p>{{ selectedLocation.description }}</p>
+          </div>
+          <div class="modal-section">
+            <h4>🎬 名场面回顾</h4>
+            <p>{{ selectedLocation.famous_scene }}</p>
+          </div>
+          <div class="modal-section">
+            <h4>⏰ 最佳打卡时间</h4>
+            <p>{{ selectedLocation.best_time }}</p>
+          </div>
+          <div class="modal-section">
+            <h4>🚃 交通指南</h4>
+            <p>{{ selectedLocation.transportation }}</p>
+          </div>
+          <div class="modal-section">
+            <h4>💡 巡礼小贴士</h4>
+            <p>{{ selectedLocation.tips }}</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <span style="font-size: 13px; color: var(--ink-light);">人流量: {{ selectedLocation.crowd_level }}</span>
+            <span style="font-size: 13px; color: var(--ink-light);">预算: {{ selectedLocation.budget_level }}</span>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 16px;">
+            <button class="action-btn like" :class="{ liked: likedIds[selectedLocation.id] }"
+                    @click="handleLike(selectedLocation); showModal = false">
+              ❤️ {{ likedIds[selectedLocation.id] ? '已点赞' : '点赞' }}
+            </button>
+            <button class="action-btn dislike" @click="handleDislike(selectedLocation); showModal = false">
+              👎 不喜欢
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 头部导航 ===== -->
+    <header class="header">
+      <div class="header-brand">
+        <span class="header-logo">🌸</span>
+        <div>
+          <div class="header-title">动漫圣地巡礼推荐系统</div>
+          <div class="header-subtitle">Anime Pilgrimage Recommendation · 四Agent协同AI</div>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <button class="nav-btn" :class="{ active: currentView === 'search' }" @click="currentView = 'search'">
+          🔍 搜索推荐
+        </button>
+        <button class="nav-btn prefs-btn" :class="{ active: currentView === 'prefs' }" @click="currentView = 'prefs'; loadPreferences()">
+          🧠 我的画像
+        </button>
+      </nav>
+    </header>
+
+    <!-- ===== 主体内容 ===== -->
+    <div class="main-content">
+
+      <!-- 搜索推廇视图 -->
+      <template v-if="currentView === 'search'">
+
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+          <div class="sidebar-panel">
+            <h3>🏙️ 热门城市</h3>
+            <div class="tag-list">
+              <span v-for="c in allCities.slice(0, 8)" :key="c" class="tag"
+                    :class="{ selected: sidebarFilter === 'city:' + c }"
+                    @click="quickSelect('city', c)">{{ c }}</span>
+            </div>
+          </div>
+          <div class="sidebar-panel">
+            <h3>🎬 热门动漫</h3>
+            <div class="tag-list">
+              <span v-for="a in allAnimes.slice(0, 8)" :key="a" class="tag"
+                    :class="{ selected: sidebarFilter === 'anime:' + a }"
+                    @click="quickSelect('anime', a)">{{ a }}</span>
+            </div>
+          </div>
+          <div class="sidebar-panel">
+            <h3>🏷️ 快速偏好</h3>
+            <div class="tag-list">
+              <span class="tag" @click="appendToSearch('拍照好看')">📸 拍照好看</span>
+              <span class="tag" @click="appendToSearch('小众冷门')">🌿 小众冷门</span>
+              <span class="tag" @click="appendToSearch('人少清净')">🧘 人少清净</span>
+              <span class="tag" @click="appendToSearch('低成本穷游')">💰 低成本</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 主内容 -->
+        <div class="content-area">
+
+          <!-- 搜索面板 -->
+          <div class="search-panel">
+            <h2>🎌 告诉我，你想去哪里巡礼？</h2>
+            <p class="search-hint">
+              用<span>自然语言</span>描述你的需求，AI会自动理解
+            </p>
+            <div class="search-box">
+              <input class="search-input" v-model="searchQuery"
+                     placeholder="例如：我想去京都看玉子爱情故事，喜欢拍照打卡..."
+                     @keyup.enter="doSearch" autofocus>
+              <button class="search-btn" @click="doSearch" :disabled="loading">
+                {{ loading ? '🔍 搜索中...' : '🔍 开始推荐' }}
+              </button>
+            </div>
+            <div class="quick-examples">
+              <button class="quick-btn" @click="searchQuery = '我想去东京看你的名字，喜欢拍照'">#你的名字·东京</button>
+              <button class="quick-btn" @click="searchQuery = '镰仓灌篮高手圣地'">#灌篮高手·镰仓</button>
+              <button class="quick-btn" @click="searchQuery = '京都安静小众的动漫取景地'">#京都·小众</button>
+              <button class="quick-btn" @click="searchQuery = '人少冷门的巡礼地点'">#冷门推荐</button>
+              <button class="quick-btn" @click="searchQuery = '北海道有什么动漫圣地'">#北海道巡礼</button>
+              <button class="quick-btn" @click="searchQuery = '拍照好看的动漫圣地'">#拍照打卡</button>
+            </div>
+
+            <!-- 解析标签 -->
+            <div class="parsed-tags" v-if="parsedData">
+              <span v-if="parsedData.parsed.city" class="parsed-tag city">📍 {{ parsedData.parsed.city }}</span>
+              <span v-if="parsedData.parsed.anime" class="parsed-tag anime">📺 {{ parsedData.parsed.anime }}</span>
+              <span v-if="parsedData.parsed.time" class="parsed-tag time">🕐 {{ parsedData.parsed.time }}</span>
+              <span v-if="parsedData.parsed.preferences && parsedData.parsed.preferences.photo_spot" class="parsed-tag pref">📸 拍照打卡</span>
+              <span v-if="parsedData.parsed.preferences && parsedData.parsed.preferences.quiet_spot" class="parsed-tag pref">🌿 小众冷门</span>
+              <span v-if="parsedData.parsed.preferences && parsedData.parsed.preferences.crowd_level" class="parsed-tag pref">👥 人流量{{ parsedData.parsed.preferences.crowd_level }}</span>
+              <span v-if="parsedData.parsed.preferences && parsedData.parsed.preferences.budget_level" class="parsed-tag pref">💰 预算{{ parsedData.parsed.preferences.budget_level }}</span>
+            </div>
+
+            <!-- 澄清引导 -->
+            <div class="clarification-box" v-if="parsedData && parsedData.clarifications && parsedData.clarifications.length > 0">
+              <p v-for="c in parsedData.clarifications" :key="c">💡 {{ c }}</p>
+            </div>
+          </div>
+
+          <!-- 加载状态 -->
+          <div class="loading" v-if="loading">
+            <span class="spinner"></span>
+            <span>AI四Agent协同工作中...</span>
+          </div>
+
+          <!-- 空状态 -->
+          <div class="empty-state" v-if="!loading && results.length === 0 && hasSearched">
+            <div class="icon">🗾</div>
+            <h3>准备好开始巡礼了吗？</h3>
+            <p>在上面输入你的需求，AI会为你推荐最合适的动漫圣地～</p>
+          </div>
+
+          <!-- 结果展示 -->
+          <template v-if="results.length > 0">
+            <div class="results-header">
+              <span class="results-count">找到 <strong>{{ results.length }}</strong> 个匹配圣地</span>
+              <span v-if="parsedData && parsedData.context_summary" style="font-size: 12px; color: var(--ink-light);">
+                {{ parsedData.context_summary.split('\n')[0] }}
+              </span>
+            </div>
+
+            <div class="result-cards">
+              <div v-for="(loc, idx) in results" :key="loc.id"
+                   :class="['location-card', matchClass(loc.match_score), { 'liked-card': likedIds[loc.id] }]"
+                   :style="{ animationDelay: (idx * 0.08) + 's' }"
+                   @click="openDetail(loc)">
+                <div class="card-header">
+                  <div>
+                    <span class="card-name">{{ idx + 1 }}. {{ loc.name_cn }}</span>
+                    <span class="card-jp">{{ loc.name_jp }}</span>
+                  </div>
+                  <div class="card-badges">
+                    <span class="badge badge-score">⭐ {{ Math.round(loc.match_score * 100) }}%</span>
+                    <span v-if="loc.photo_spot" class="badge badge-photo">📸</span>
+                    <span v-if="loc.quiet_spot" class="badge badge-quiet">🌿</span>
+                  </div>
+                </div>
+                <div class="card-meta">
+                  <span class="card-meta-item"><span>📺</span> {{ loc.anime_name }}</span>
+                  <span class="card-meta-item"><span>📍</span> {{ loc.city }} · {{ loc.region }}</span>
+                  <span class="card-meta-item"><span>👥</span> {{ loc.crowd_level }}</span>
+                  <span class="card-meta-item"><span>💰</span> {{ loc.budget_level }}</span>
+                </div>
+                <div class="card-desc">{{ loc.description }}</div>
+                <div class="card-actions" @click.stop>
+                  <button class="action-btn detail" @click="openDetail(loc)">📋 查看详情</button>
+                  <button class="action-btn like" :class="{ liked: likedIds[loc.id] }"
+                          @click="handleLike(loc)">
+                    ❤️ {{ likedIds[loc.id] ? '已赞' : '点赞' }}
+                  </button>
+                  <button class="action-btn dislike" @click="handleDislike(loc)">👎 不喜欢</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 一日路线规划 -->
+            <div class="plan-panel" v-if="parsedData && parsedData.one_day_plan">
+              <h3>🌸 智能一日巡礼路线规划</h3>
+              <pre style="font-family: 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif; font-size: 13px; white-space: pre-wrap; line-height: 1.8; color: var(--ink); background: var(--paper); padding: 20px; border-radius: var(--radius-sm);">{{ parsedData.one_day_plan }}</pre>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- 偏好画像视图 -->
+      <div class="content-area" style="flex: 1;" v-if="currentView === 'prefs'">
+        <div class="prefs-panel">
+          <h2>🧠 你的巡礼偏好画像</h2>
+
+          <div class="prefs-stats">
+            <div class="pref-stat">
+              <div class="stat-num">{{ prefData.stats.total_likes }}</div>
+              <div class="stat-label">❤️ 累计点赞</div>
+            </div>
+            <div class="pref-stat">
+              <div class="stat-num">{{ prefData.stats.total_dislikes }}</div>
+              <div class="stat-label">👎 累计不喜欢</div>
+            </div>
+            <div class="pref-stat">
+              <div class="stat-num">{{ prefData.stats.total_preferences }}</div>
+              <div class="stat-label">📊 有效偏好</div>
+            </div>
+          </div>
+
+          <!-- 偏好城市 -->
+          <div class="pref-section" v-if="prefData.profile.preferred_cities.length">
+            <h4>🏙️ 偏好的城市</h4>
+            <div class="tag-list">
+              <span v-for="c in prefData.profile.preferred_cities" :key="c" class="tag">{{ c }}</span>
+            </div>
+          </div>
+
+          <!-- 偏好动漫 -->
+          <div class="pref-section" v-if="prefData.profile.preferred_animes.length">
+            <h4>🎬 偏好的动漫</h4>
+            <div class="tag-list">
+              <span v-for="a in prefData.profile.preferred_animes" :key="a" class="tag">{{ a }}</span>
+            </div>
+          </div>
+
+          <!-- 权重详情 -->
+          <div class="pref-section" v-if="topPreferences.length">
+            <h4>📊 偏好权重详情（TOP {{ topPreferences.length }}）</h4>
+            <div v-for="p in topPreferences" :key="p.preference_key" class="weight-bar">
+              <span class="weight-label">{{ formatPrefKey(p.preference_key) }}</span>
+              <div class="weight-fill">
+                <div class="weight-fill-inner" :style="{
+                  width: Math.min(p.weight * 30, 100) + '%',
+                  background: weightColor(p.weight)
+                }"></div>
+              </div>
+              <span class="weight-value">{{ p.weight.toFixed(2) }}</span>
+            </div>
+          </div>
+
+          <!-- 重置按钮 -->
+          <div style="text-align: center; margin-top: 20px;">
+            <button class="action-btn dislike" @click="resetPreferences">🔄 重置偏好数据</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+      简易版动漫圣地巡礼推荐系统 · 四角色协同AI Agent架构 · 纯本地离线运行
+    </footer>
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, computed, onMounted } = Vue;
+
+    createApp({
+      setup() {
+        // ---- 状态 ----
+        const searchQuery = ref('');
+        const loading = ref(false);
+        const hasSearched = ref(false);
+        const results = ref([]);
+        const parsedData = ref(null);
+        const likedIds = reactive({});
+        const currentView = ref('search');
+        const sidebarFilter = ref('');
+
+        // 详情弹窗
+        const showModal = ref(false);
+        const selectedLocation = ref(null);
+
+        // Toast
+        const toast = reactive({ show: false, message: '', type: 'success' });
+
+        // 偏好数据
+        const prefData = reactive({
+          stats: { total_likes: 0, total_dislikes: 0, total_preferences: 0 },
+          profile: { preferred_cities: [], preferred_animes: [], preferred_tags: [] },
+          all_preferences: []
+        });
+
+        // 可用选项
+        const allCities = ref([]);
+        const allAnimes = ref([]);
+
+        // ---- 计算属性 ----
+        const topPreferences = computed(() => {
+          return [...prefData.all_preferences]
+            .sort((a, b) => b.weight - a.weight)
+            .slice(0, 8);
+        });
+
+        // ---- 方法 ----
+
+        function showToast(msg, type = 'success') {
+          toast.message = msg;
+          toast.type = type;
+          toast.show = true;
+          setTimeout(() => { toast.show = false; }, 3000);
+        }
+
+        async function doSearch() {
+          const q = searchQuery.value.trim();
+          if (!q) {
+            showToast('请输入你的巡礼需求～', 'error');
+            return;
+          }
+
+          loading.value = true;
+          hasSearched.value = true;
+          currentView.value = 'search';
+
+          try {
+            const resp = await fetch('/api/recommend', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ query: q })
+            });
+            const data = await resp.json();
+
+            if (data.error) {
+              showToast(data.error, 'error');
+              return;
+            }
+
+            parsedData.value = data;
+            results.value = data.locations || [];
+            showToast(`找到 ${data.total} 个匹配圣地！`);
+          } catch (e) {
+            showToast('网络错误，请确认后端服务已启动', 'error');
+            console.error(e);
+          } finally {
+            loading.value = false;
+          }
+        }
+
+        function openDetail(loc) {
+          selectedLocation.value = loc;
+          showModal.value = true;
+        }
+
+        async function handleLike(loc) {
+          if (likedIds[loc.id]) {
+            showToast('已经点过赞啦～', 'error');
+            return;
+          }
+          likedIds[loc.id] = true;
+
+          try {
+            const resp = await fetch('/api/feedback', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ location_id: loc.id, action: 'like' })
+            });
+            const data = await resp.json();
+            showToast(data.message || '点赞成功！偏好权重已更新');
+          } catch (e) {
+            console.error(e);
+          }
+        }
+
+        async function handleDislike(loc) {
+          try {
+            const resp = await fetch('/api/feedback', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ location_id: loc.id, action: 'dislike' })
+            });
+            const data = await resp.json();
+            showToast(data.message || '已记录，下次推荐会调整～');
+          } catch (e) {
+            console.error(e);
+          }
+        }
+
+        async function loadPreferences() {
+          try {
+            const resp = await fetch('/api/preferences');
+            const data = await resp.json();
+            prefData.stats = data.stats;
+            prefData.profile = data.profile;
+            prefData.all_preferences = data.all_preferences;
+          } catch (e) {
+            console.error(e);
+          }
+        }
+
+        async function resetPreferences() {
+          if (!confirm('确定要重置所有偏好数据吗？这将清空你的学习记录。')) return;
+          try {
+            await fetch('/api/reset', { method: 'POST' });
+            Object.keys(likedIds).forEach(k => delete likedIds[k]);
+            prefData.stats = { total_likes: 0, total_dislikes: 0, total_preferences: 0 };
+            prefData.profile = { preferred_cities: [], preferred_animes: [], preferred_tags: [] };
+            prefData.all_preferences = [];
+            showToast('偏好数据已重置！');
+          } catch (e) {
+            console.error(e);
+          }
+        }
+
+        async function loadOptions() {
+          try {
+            const resp = await fetch('/api/options');
+            const data = await resp.json();
+            allCities.value = data.cities || [];
+            allAnimes.value = data.animes || [];
+          } catch (e) {
+            console.error(e);
+          }
+        }
+
+        function quickSelect(type, val) {
+          const filterKey = type + ':' + val;
+          if (sidebarFilter.value === filterKey) {
+            sidebarFilter.value = '';
+            searchQuery.value = '';
+          } else {
+            sidebarFilter.value = filterKey;
+            if (type === 'city') {
+              searchQuery.value = '想去' + val + '的动漫圣地';
+            } else if (type === 'anime') {
+              searchQuery.value = '想看' + val + '的取景地';
+            }
+            doSearch();
+          }
+        }
+
+        function appendToSearch(text) {
+          if (!searchQuery.value.includes(text)) {
+            searchQuery.value = (searchQuery.value + ' ' + text).trim();
+          }
+          doSearch();
+        }
+
+        function matchClass(score) {
+          if (score >= 0.8) return 'match-high';
+          if (score >= 0.6) return 'match-good';
+          if (score >= 0.4) return 'match-medium';
+          return 'match-ok';
+        }
+
+        function weightColor(w) {
+          if (w >= 1.4) return 'linear-gradient(135deg, #e74c3c, #f8a5c2)';
+          if (w >= 1.2) return 'linear-gradient(135deg, #f39c12, #f9ca24)';
+          if (w >= 1.0) return 'linear-gradient(135deg, #3498db, #7ec8e3)';
+          return '#bdc3c7';
+        }
+
+        function formatPrefKey(key) {
+          return key.replace('prefer_', '').replace(/_/g, ' ');
+        }
+
+        // ---- 生命周期 ----
+        onMounted(() => {
+          loadOptions();
+          loadPreferences();
+        });
+
+        return {
+          searchQuery, loading, hasSearched,
+          results, parsedData, likedIds,
+          currentView, sidebarFilter,
+          showModal, selectedLocation,
+          toast, prefData, topPreferences,
+          allCities, allAnimes,
+          doSearch, openDetail, handleLike, handleDislike,
+          loadPreferences, resetPreferences,
+          quickSelect, appendToSearch,
+          matchClass, weightColor, formatPrefKey,
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
